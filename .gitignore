@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+secrets/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# OS and editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+*.swp
+
+# Logs and temporary files
+*.log
+tmp/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Documents that do not belong in the repository
+*.docx
