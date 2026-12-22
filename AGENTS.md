@@ -19,7 +19,13 @@ ways, to measure how often an AI finds the cause and at what token cost. Why:
 
 ### Commands
 
-Not set up yet. Add the exact install, test, lint, format and type check commands here when they exist.
+- Install: `uv sync --locked`
+- One test: `uv run pytest tests/test_setup.py`
+- All tests: `uv run pytest`
+- Lint: `uv run ruff check .`
+- Format: `uv run ruff format .`
+- Type check: `uv run mypy`
+- Check packages for known vulnerabilities, before installing a new or changed one: `uv audit --locked`
 
 <!-- Everything below is general and the same in every project. Put project rules above this line. -->
 

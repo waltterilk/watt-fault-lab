@@ -2,7 +2,7 @@
 
 Read this first when starting a new session. Claude updates it at the end of each stage.
 
-**Updated:** 2026-11-25
+**Updated:** 2026-12-22
 
 ## Done
 - Feasibility goal: go. See `docs/decisions/0001-project-choice.md`.
@@ -13,7 +13,7 @@ One command takes a made-up file through Python, Databricks and quality checks i
 
 | # | Stage | Who | State |
 |---|---|---|---|
-| 1 | Repository and tools | Claude | in progress |
+| 1 | Repository and tools | Claude | done; checks pass, user skipped the Codex review |
 | 2 | Load into Databricks from code | Claude; user creates the access key | not started |
 | 3 | Made-up data generator in the Datahub format | Codex handoff | not started |
 | 4 | Three or four quality rules in SQL | User, guided by Claude | not started |
@@ -34,8 +34,16 @@ UTC), `Määrä` (six decimals), `Laatu` (OK).
 cost  4. Contract costs on the user's computer  5. README, video and agent-use results
 
 ## Waiting for the user
-- Rename the folder to `watt-fault-lab`, before any tools are installed
+- Add the `uv add`, `uv pip install` and `uv tool install` lines to the `ask` list in
+  `.claude/settings.json`
+- On the other PC: `git pull`, install uv, then `uv sync --locked`
+
+## Tool setup
+- uv 0.14.0, Python 3.12, and pytest, ruff and mypy with exact versions in `pyproject.toml` and `uv.lock`.
+- All 13 locked packages had no known vulnerabilities in OSV or PyPI on 2026-12-22. uv skips releases
+  younger than three days.
+- Set up on one of the user's two computers. Docker is missing there; stage 5 needs it.
 
 ## Next step for Claude
-Finish stage 1: list the packages, then set up uv, formatter, linter, type checker and tests. Give the
-user the exact `.claude/settings.json` lines for the new install commands.
+Stage 2: load a file into Databricks from code. Planned package: `databricks-sdk`. First check that Free
+Edition allows an access key and file upload from outside; neither is verified.
