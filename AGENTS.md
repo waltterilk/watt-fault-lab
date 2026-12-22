@@ -38,6 +38,7 @@ ways, to measure how often an AI finds the cause and at what token cost. Why:
 - Build only what was approved. Mention other ideas in one line; do not implement them.
 - Stay inside this repository. Temporary scripts and outputs go in the git-ignored `tmp/`.
 - Add new results next to old ones instead of replacing them.
+- Only the user runs commands that need `.env`. Give them the exact command and wait for the output.
 
 **Ask first**
 - Editing without an implementation request or approval. Agreeing with a direction is not approval.
@@ -71,6 +72,10 @@ ways, to measure how often an AI finds the cause and at what token cost. Why:
 - Durable notes belong in this repository, not in an agent's private memory. Read `docs/status.md`
   first in a new session. When a goal is done or the context grows long, update it with the state, open
   decisions and next step, then suggest a fresh session.
+- To find out what was done before, search `docs/log/INDEX.md` for a keyword and open only the notes
+  that match. If nothing matches, search `docs/`, then `git log`. Do not read the whole log.
+- When the user says "wrap up", the lead agent writes `docs/log/YYYY-MM-DD.md` (at most 30 lines: done,
+  checked, failed, decisions, next step) and adds one line with keywords to the index.
 
 ## Reporting
 

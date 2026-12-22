@@ -1,12 +1,9 @@
 # Status
 
-Read this first when starting a new session. Claude updates it at the end of each stage.
+Read this first when starting a new session. Claude updates it at the end of each stage. It holds only
+the current state; for what was done before, search `docs/log/INDEX.md`.
 
 **Updated:** 2026-12-22
-
-## Done
-- Feasibility goal: go. See `docs/decisions/0001-project-choice.md`.
-- Handoff 001 (competitor check, Gemini): accepted with corrections.
 
 ## Approved goal: walking skeleton
 One command takes a made-up file through Python, Databricks and quality checks into PostgreSQL.
@@ -38,31 +35,28 @@ cost  4. Contract costs on the user's computer  5. README, video and agent-use r
 
 ## Tool setup
 - uv 0.14.0, Python 3.12, and pytest, ruff and mypy with exact versions in `pyproject.toml` and `uv.lock`.
-- All 13 locked packages had no known vulnerabilities in OSV or PyPI on 2026-12-22. uv skips releases
-  younger than three days.
+- uv skips releases younger than three days.
 - Set up on one of the user's two computers. Docker is missing there; stage 5 needs it.
 - Claude can run Codex reviews directly, tested on 2026-12-22 (CLI 0.179.0): reading worked and a write
   was denied. Use the newest `codex.exe` in the VS Code extension folder `openai.chatgpt-*`:
   `codex exec --sandbox read-only --no-subagents -o tmp/REPORT.md - < docs/handoffs/NNN-title.md`
 
-## Next step for Claude
-Finish stage 2. `src/watt_fault_lab/databricks_load.py` uploads one file, copies it into the table
-`workspace.watt_fault_lab.readings_raw` and compares row count and kWh total with the local file. The
-user ran it on 2026-12-22: 4 rows, 13.875001 kWh and 0 unreadable, the same as the local file. So access
-keys and uploads from code work on Free Edition. Claude's attempt to load `.env` was denied, so the user
-runs:
+## Loading a file into Databricks
+The user runs this, because it needs `.env`:
 
-`uv run --env-file .env python src/watt_fault_lab/databricks_load.py tests/data/sample_readings.csv`
+`uv run --env-file .env python src/watt_fault_lab/databricks_load.py FILE`
 
-A second run with the same file was refused, as intended. Not tested against Databricks yet: faulty files.
-
-- Amounts are stored as text and converted in SQL. `read_files` has no decimal-separator option. The docs
-  say `locale` affects decimals, but that was not tried: text keeps a faulty value as it was.
 - Each file name loads once. If a load fails after the upload, give the file a new name.
-- `databricks-sdk` 0.178.0 and the 12 packages it brings in had no known vulnerabilities in OSV or PyPI.
-- If the loader hangs without output, check `DATABRICKS_HOST` first. With a wrong address the SDK keeps
-  retrying silently.
+- If it hangs without output, check `DATABRICKS_HOST` first.
 - Free Edition has one 2X-Small SQL warehouse. Going over the quota stops compute for the rest of the
   day, or in extreme cases the month. Data is kept.
-- `.env` names: `DATABRICKS_HOST`, `DATABRICKS_TOKEN` (read by the SDK) and `DATABRICKS_WAREHOUSE_ID`
-  (our own). Load it with `uv run --env-file .env`, which needs no extra package.
+- Not tested against Databricks yet: files with faults.
+
+## Next step for Claude
+1. Give the user a short plan for a small CI stage: GitHub Actions runs ruff, mypy and the tests on every
+   push, without a Databricks key. Check the cost for this repository first. Not approved yet.
+2. Stage 3: write the handoff for the made-up data generator.
+
+## Open ideas, not approved
+- A small script for Codex reviews: run the tests, send the changes, and fail if files change meanwhile.
+  Write it from scratch. The user first checks that the idea may be reused.
