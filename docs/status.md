@@ -14,12 +14,24 @@ One command takes a made-up file through Python, Databricks and quality checks i
 | 2 | Load into Databricks from code | Claude; user creates the access key | done; live run passed, repeat run refused, Codex review closed |
 | 3 | Made-up data generator in the Datahub format | Claude, from handoff 004 | done; checks pass, Codex review closed, CI green on Linux |
 | 4 | Three or four quality rules in SQL | User, guided by Claude | done; each rule caught a planted fault on Databricks, Codex review closed with one known gap |
-| 5 | Results and an agent log into PostgreSQL | Claude | not started |
+| 5 | Results and an agent log into PostgreSQL | Claude | in progress, see the steps below |
 
 - **Approved:** uv for Python, PostgreSQL in Docker, 0 EUR. Files: `src/`, `tests/`, `sql/`, `docs/`,
   project config. Each package is listed for the user before it is added.
 - **Verified when:** tests pass, row counts and totals match at every step, and a file with the
   decimal-comma fault is caught.
+
+### Stage 5 steps (plan approved 2026-12-22)
+1. Done: `src/watt_fault_lab/quality_checks.py` runs the rules from Python. Codex review closed (handoff
+   006), and the user's run on Databricks gave the expected result for all three files and a wrong name.
+2. Docker Desktop 4.103.0 is installed on the D drive (an HDD, with more free space than C). `compose.yaml`
+   starts PostgreSQL 18.7; tested with a throwaway copy and a fake password. **Waiting:** the user adds the
+   `PG...` lines to `.env` and starts it.
+3. Save results in the tables `runs` and `rule_results`, with `psycopg[binary]` 3.3.10.
+4. One command for the whole path. It connects to PostgreSQL before the upload, because a file name loads
+   only once.
+5. Agent log: one row per task given to an AI (time, agent, model, task, tokens, result, run). It never
+   holds the planted fault. A second and last Codex review for the stage comes after this step.
 
 ## Datahub export format (structure only)
 Semicolon-separated, UTF-8, decimal comma. Columns: `Mittauspisteen tunnus`, `Tuotteen tyyppi`,
@@ -36,7 +48,10 @@ cost  4. Contract costs on the user's computer  5. README, video and agent-use r
 ## Tool setup
 - uv 0.14.0, Python 3.12, and pytest, ruff and mypy with exact versions in `pyproject.toml` and `uv.lock`.
 - uv skips releases younger than three days.
-- Set up on one of the user's two computers. Docker is missing there; stage 5 needs it.
+- Set up on one of the user's two computers. Docker Desktop is there too: program in `D:\Docker\app`, data
+  in `D:\Docker\data`.
+- PostgreSQL, run by the user because it reads `.env`: `docker compose up -d --wait` starts it and
+  `docker compose down` stops it and keeps the data. **`down -v` deletes every saved result.**
 - Claude can run Codex reviews directly, tested on 2026-12-22 (CLI 0.179.0): reading worked and a write
   was denied. Use the newest `codex.exe` in the VS Code extension folder `openai.chatgpt-*`:
   `codex exec --sandbox read-only --no-subagents -o tmp/REPORT.md - < docs/handoffs/NNN-title.md`
@@ -70,20 +85,23 @@ The user runs this, because it needs `.env`:
   day, or in extreme cases the month. Data is kept.
 
 ## Quality rules
+- To run all four on a loaded file (the user runs this, and `.env` needs the line `PYTHONPATH=src`):
+  `uv run --env-file .env python src/watt_fault_lab/quality_checks.py FILE_NAME`
 - Each file in `sql/` returns the bad rows of one loaded file. No rows means it passes. To run one, paste
   it into the Databricks SQL editor and fill in `source_file` in the parameters panel.
-- **An empty or mistyped `source_file` also returns no rows.** It happened on 2026-12-22. Stage 5 must
-  check that the file has rows before it trusts a pass.
+- **An empty or mistyped `source_file` also returns no rows** in the SQL editor. `quality_checks.py` checks
+  that the file has rows first, and stops with an error if it has none.
 - Tested by the user on 2026-12-22, before the review changes: `made_up_1.csv` passed all four. With every
   comma lost, rules 1 and 2 returned 744 rows each, rules 3 and 4 none.
-- After the changes, rules 1, 3 and 4 each returned the one row planted for them in a file with mixed
-  faults. The changed rules were not run again on the file without faults.
+- Bad rows after the changes, run from Python on 2026-12-22, for rules 1, 2, 3 and 4. Each file has 744 rows:
+  `made_up_1.csv` 0, 0, 0, 0; `made_up_1_lost_commas.csv` 744, 744, 0, 0;
+  `made_up_1_mixed_faults.csv` 1, 0, 1, 1.
 - Known gaps, left for the ten-fault milestone: no rule checks that times are whole hours, or that the
   first and last hour are there. See
   `docs/handoffs/005-review-quality-rules.md`.
 
 ## Next step for Claude
-1. Stage 5: results and an agent log into PostgreSQL. Docker has to be installed first.
+1. Stage 5, step 2: check that the user's PostgreSQL answers. Then step 3, saving results.
 
 ## Open ideas, not approved
 - A small Azure stage after the walking skeleton: Azure storage, perhaps Data Factory, and one short

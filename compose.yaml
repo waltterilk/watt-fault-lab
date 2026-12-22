@@ -1,0 +1,26 @@
+# PostgreSQL for the pipeline's results, in a container on this computer.
+# Start: docker compose up -d --wait     Stop, keeping the data: docker compose down
+# Never add -v to "down" unless every saved result may be deleted.
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      # Used only on the first start, when the database is created. The values come from .env.
+      POSTGRES_DB: ${PGDATABASE:?Add PGDATABASE to .env}
+      POSTGRES_USER: ${PGUSER:?Add PGUSER to .env}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Add PGPASSWORD to .env}
+    ports:
+      # 127.0.0.1: only programs on this computer can connect.
+      - "127.0.0.1:${PGPORT:?Add PGPORT to .env}:5432"
+    volumes:
+      # A volume keeps the data when the container is removed.
+      - results:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1: during the first start a temporary server answers without it.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  results:
