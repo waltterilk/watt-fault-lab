@@ -114,6 +114,12 @@ def run_sql(
     return response.result.data_array
 
 
+def read_loaded_totals(client: WorkspaceClient, warehouse_id: str, source_file: str) -> Totals:
+    """Return the totals of one file in readings_raw. A file that is not there has 0 rows."""
+    [[rows, kwh, unreadable]] = run_sql(client, warehouse_id, TOTALS_STATEMENT, source_file)
+    return Totals(int(rows), Decimal(kwh), int(unreadable))
+
+
 def load_file(client: WorkspaceClient, warehouse_id: str, path: Path) -> Totals:
     """Upload the file, copy it into readings_raw and compare the totals with the local file."""
     path = path.resolve()
@@ -136,10 +142,7 @@ def load_file(client: WorkspaceClient, warehouse_id: str, path: Path) -> Totals:
 
     run_sql(client, warehouse_id, insert, source_file=path.name)
 
-    [[rows, kwh, unreadable]] = run_sql(
-        client, warehouse_id, TOTALS_STATEMENT, source_file=path.name
-    )
-    remote = Totals(int(rows), Decimal(kwh), int(unreadable))
+    remote = read_loaded_totals(client, warehouse_id, path.name)
     if remote != local:
         raise LoadError(f"Totals differ. Local file: {local}. Databricks: {remote}")
     return remote
