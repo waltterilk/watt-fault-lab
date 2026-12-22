@@ -88,7 +88,7 @@ and compare the results. The user must be able to explain every line, so choose 
 The user pasted this handoff to Claude, so Claude wrote the code and Codex reviewed it read-only
 (`codex exec --sandbox read-only`, model gpt-6.3-astra, two rounds, 51,351 tokens in total).
 
-**Verdict:** accept. The output is reproducible on Windows; CI has not run it on Linux yet.
+**Verdict:** accept. CI passed on Linux too, with the same fixed hash as on Windows.
 - **Fixed after round 1:** `strftime` could write early years with fewer digits on Linux, and the fixed
   total did not notice two swapped hours, so the test now also compares a SHA-256 hash.
 - **Added after round 2:** a test for early years. Codex has not seen this test.

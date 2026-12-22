@@ -12,7 +12,7 @@ One command takes a made-up file through Python, Databricks and quality checks i
 |---|---|---|---|
 | 1 | Repository and tools | Claude | done; checks pass, user skipped the Codex review |
 | 2 | Load into Databricks from code | Claude; user creates the access key | done; live run passed, repeat run refused, Codex review closed |
-| 3 | Made-up data generator in the Datahub format | Claude, from handoff 004 | done; checks pass, Codex review closed, not run on Linux yet |
+| 3 | Made-up data generator in the Datahub format | Claude, from handoff 004 | done; checks pass, Codex review closed, CI green on Linux |
 | 4 | Three or four quality rules in SQL | User, guided by Claude | not started |
 | 5 | Results and an agent log into PostgreSQL | Claude | not started |
 
@@ -42,8 +42,8 @@ cost  4. Contract costs on the user's computer  5. README, video and agent-use r
   `codex exec --sandbox read-only --no-subagents -o tmp/REPORT.md - < docs/handoffs/NNN-title.md`
 
 ## Agent usage, temporary (noted 2026-12-22)
-Claude has 2x usage over the holidays, so Codex runs out first. The end date is not known; remove this
-note when the 2x ends.
+Claude has 2x usage until 2027-01-04 02:00 Finnish time, so Codex runs out first. Remove this note after
+that. Source: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
 - **Claude** builds, including tasks that would normally be handed to Codex.
 - **Codex** only does the independent reviews, kept small. Two rounds for stage 3 took about 51,000 tokens.
 - **Gemini** takes over reviews when Codex runs out, and gets research or documentation handoffs.
