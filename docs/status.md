@@ -34,8 +34,7 @@ UTC), `Määrä` (six decimals), `Laatu` (OK).
 cost  4. Contract costs on the user's computer  5. README, video and agent-use results
 
 ## Waiting for the user
-- Add the `uv add`, `uv pip install` and `uv tool install` lines to the `ask` list in
-  `.claude/settings.json`
+- Create the Databricks access key and `.env` for stage 2
 - On the other PC: `git pull`, install uv, then `uv sync --locked`
 
 ## Tool setup
@@ -45,5 +44,14 @@ cost  4. Contract costs on the user's computer  5. README, video and agent-use r
 - Set up on one of the user's two computers. Docker is missing there; stage 5 needs it.
 
 ## Next step for Claude
-Stage 2: load a file into Databricks from code. Planned package: `databricks-sdk`. First check that Free
-Edition allows an access key and file upload from outside; neither is verified.
+Stage 2: load a file into Databricks from code, with `databricks-sdk` (approved by the user).
+Checked on 2026-12-22, no Databricks call made yet:
+- `databricks-sdk` 0.178.0 and the 12 packages it brings in had no known vulnerabilities in OSV or PyPI.
+- The Free Edition limits page does not mention access keys or uploads from outside, so it neither
+  allows nor forbids them. Test this first, with the smallest possible call.
+- Free Edition has one 2X-Small SQL warehouse. Going over the quota stops compute for the rest of the
+  day, or in extreme cases the month. Data is kept.
+- `.env` names: `DATABRICKS_HOST`, `DATABRICKS_TOKEN` (read by the SDK) and `DATABRICKS_WAREHOUSE_ID`
+  (our own). Load it with `uv run --env-file .env`, which needs no extra package.
+- The Databricks CSV options list `sep` but no decimal setting. Decimal commas may work through `locale`,
+  or by loading text and converting it in SQL. Test both.

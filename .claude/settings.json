@@ -45,6 +45,12 @@
       "PowerShell(git push * -f*)"
     ],
     "ask": [
+      "Bash(uv add *)",
+      "Bash(uv pip install *)",
+      "Bash(uv tool install *)",
+      "PowerShell(uv add *)",
+      "PowerShell(uv pip install *)",
+      "PowerShell(uv tool install *)",
       "Edit(/CLAUDE.md)",
       "Edit(/AGENTS.md)",
       "Edit(/.claude/settings.json)",
