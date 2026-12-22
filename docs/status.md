@@ -31,6 +31,8 @@ UTC), `Määrä` (six decimals), `Laatu` (OK).
 cost  4. Contract costs on the user's computer  5. README, video and agent-use results
 
 ## Waiting for the user
+- Before the first CI push: check GitHub billing. If a payment method is on file, set the Actions budget
+  to $0.
 - On the other PC: `git pull`, install uv, then `uv sync --locked`
 
 ## Tool setup
@@ -40,6 +42,13 @@ cost  4. Contract costs on the user's computer  5. README, video and agent-use r
 - Claude can run Codex reviews directly, tested on 2026-12-22 (CLI 0.179.0): reading worked and a write
   was denied. Use the newest `codex.exe` in the VS Code extension folder `openai.chatgpt-*`:
   `codex exec --sandbox read-only --no-subagents -o tmp/REPORT.md - < docs/handoffs/NNN-title.md`
+
+## CI
+- `.github/workflows/ci.yml` runs lint, format check, types and tests on every push, on Linux and without
+  a Databricks key. Reviewed in `docs/handoffs/003-review-ci.md`. Not run at GitHub yet.
+- Cost: 0 EUR within GitHub Free, which includes $12 a month for private repositories, about 2,000 Linux
+  minutes. To stop it, disable the workflow in the Actions tab.
+- The version of uv is set in the workflow too. Change it there when uv is updated here.
 
 ## Loading a file into Databricks
 The user runs this, because it needs `.env`:
@@ -53,10 +62,15 @@ The user runs this, because it needs `.env`:
 - Not tested against Databricks yet: files with faults.
 
 ## Next step for Claude
-1. Give the user a short plan for a small CI stage: GitHub Actions runs ruff, mypy and the tests on every
-   push, without a Databricks key. Check the cost for this repository first. Not approved yet.
+1. Finish the approved CI stage: push the `ci` branch and see it turn green, then push a throwaway
+   `ci-red-test` branch with a failing test and see it turn red. Ask before merging to `main`.
 2. Stage 3: write the handoff for the made-up data generator.
 
 ## Open ideas, not approved
+- A small Azure stage after the walking skeleton: Azure storage, perhaps Data Factory, and one short
+  Databricks test. The main project stays on Free Edition. Azure for Students gives $100 for 12 months, so
+  the user activates it only when the stage starts. No confirmation found that Databricks runs on it;
+  users report a limit of about 4 cores. Needs a cost check and a budget alert first.
+- PostgreSQL in CI, once stage 5 has it running in Docker.
 - A small script for Codex reviews: run the tests, send the changes, and fail if files change meanwhile.
   Write it from scratch. The user first checks that the idea may be reused.

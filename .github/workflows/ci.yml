@@ -1,0 +1,42 @@
+# Runs the same checks as on our own computers, on a clean Linux machine at GitHub.
+# No Databricks key is needed: the tests use a fake client.
+name: CI
+
+on: push
+
+# The automatic GitHub token may only read the repository.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    # Stops a stuck run before it uses up the free minutes.
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit, because a version tag can be moved to other code.
+      - name: Copy the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false
+
+      - name: Install Python and the locked packages
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Check types
+        run: uv run mypy
+
+      - name: Test
+        run: uv run pytest
