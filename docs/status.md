@@ -24,10 +24,12 @@ One command takes a made-up file through Python, Databricks and quality checks i
 ### Stage 5 steps (plan approved 2026-12-22)
 1. Done: `src/watt_fault_lab/quality_checks.py` runs the rules from Python. Codex review closed (handoff
    006), and the user's run on Databricks gave the expected result for all three files and a wrong name.
-2. Docker Desktop 4.103.0 is installed on the D drive (an HDD, with more free space than C). `compose.yaml`
-   starts PostgreSQL 18.7; tested with a throwaway copy and a fake password. **Waiting:** the user adds the
-   `PG...` lines to `.env` and starts it.
-3. Save results in the tables `runs` and `rule_results`, with `psycopg[binary]` 3.3.10.
+2. Done: Docker Desktop 4.103.0 on the D drive (an HDD, with more free space than C), and `compose.yaml`
+   for PostgreSQL 18.7. The user's database is running.
+3. Done: `pipeline.py --loaded FILE_NAME` checks a loaded file and saves the result in the tables `runs` and
+   `rule_results` (`sql/results_tables.sql`), with `psycopg[binary]` 3.3.10. The user ran it on the three
+   loaded files: runs 1 to 3 are saved with the expected rows, kWh and bad rows. Not yet reviewed by Codex;
+   the review after step 5 covers steps 3 to 5.
 4. One command for the whole path. It connects to PostgreSQL before the upload, because a file name loads
    only once.
 5. Agent log: one row per task given to an AI (time, agent, model, task, tokens, result, run). It never
@@ -84,6 +86,12 @@ The user runs this, because it needs `.env`:
 - Free Edition has one 2X-Small SQL warehouse. Going over the quota stops compute for the rest of the
   day, or in extreme cases the month. Data is kept.
 
+## Saving results in PostgreSQL
+- The user runs `uv run --env-file .env python src/watt_fault_lab/pipeline.py --loaded FILE_NAME`. Each run
+  adds a new row and keeps the older ones.
+- Six tests need a real PostgreSQL and are skipped without one, also in CI. To run them:
+  `uv run --env-file .env pytest tests/test_results_store.py`. They undo everything they do.
+
 ## Quality rules
 - To run all four on a loaded file (the user runs this, and `.env` needs the line `PYTHONPATH=src`):
   `uv run --env-file .env python src/watt_fault_lab/quality_checks.py FILE_NAME`
@@ -101,7 +109,7 @@ The user runs this, because it needs `.env`:
   `docs/handoffs/005-review-quality-rules.md`.
 
 ## Next step for Claude
-1. Stage 5, step 2: check that the user's PostgreSQL answers. Then step 3, saving results.
+1. Stage 5, step 4: one command that takes a new file from Python through Databricks to PostgreSQL.
 
 ## Open ideas, not approved
 - A small Azure stage after the walking skeleton: Azure storage, perhaps Data Factory, and one short

@@ -71,6 +71,12 @@ def check_file(client: WorkspaceClient, warehouse_id: str, source_file: str) -> 
     return CheckResult(source_file, totals, bad_rows)
 
 
+def print_result(result: CheckResult) -> None:
+    print(f"{result.source_file}: {result.totals.rows} rows, {result.totals.kwh} kWh")
+    for name, count in result.bad_rows.items():
+        print(f"  {name}: {count} bad rows")
+
+
 def main(arguments: list[str]) -> None:
     if len(arguments) != 1:
         sys.exit("Usage: quality_checks.py FILE_NAME")
@@ -83,9 +89,7 @@ def main(arguments: list[str]) -> None:
     except (LoadError, CheckError) as error:
         sys.exit(str(error))
 
-    print(f"{result.source_file}: {result.totals.rows} rows, {result.totals.kwh} kWh")
-    for name, count in result.bad_rows.items():
-        print(f"  {name}: {count} bad rows")
+    print_result(result)
     if not result.passed:
         sys.exit("FAILED: at least one rule found bad rows.")
     print("PASSED")
