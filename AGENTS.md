@@ -75,7 +75,10 @@ ways, to measure how often an AI finds the cause and at what token cost. Why:
 - To find out what was done before, search `docs/log/INDEX.md` for a keyword and open only the notes
   that match. If nothing matches, search `docs/`, then `git log`. Do not read the whole log.
 - When the user says "wrap up", the lead agent writes `docs/log/YYYY-MM-DD.md` (at most 30 lines: done,
-  checked, failed, decisions, next step) and adds one line with keywords to the index.
+  checked, failed, decisions, next step) and adds one line with keywords to the index. Then update
+  `docs/status.md` and give the user a handoff in one code block to paste into a new conversation the
+  next day: where things stand, what is waiting for the user, the next step, what needs approval, and
+  how the user likes to work.
 
 ## Reporting
 
