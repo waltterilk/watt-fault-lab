@@ -13,7 +13,7 @@ One command takes a made-up file through Python, Databricks and quality checks i
 | 1 | Repository and tools | Claude | done; checks pass, user skipped the Codex review |
 | 2 | Load into Databricks from code | Claude; user creates the access key | done; live run passed, repeat run refused, Codex review closed |
 | 3 | Made-up data generator in the Datahub format | Claude, from handoff 004 | done; checks pass, Codex review closed, CI green on Linux |
-| 4 | Three or four quality rules in SQL | User, guided by Claude | not started |
+| 4 | Three or four quality rules in SQL | User, guided by Claude | done; each rule caught a planted fault on Databricks, Codex review closed with one known gap |
 | 5 | Results and an agent log into PostgreSQL | Claude | not started |
 
 - **Approved:** uv for Python, PostgreSQL in Docker, 0 EUR. Files: `src/`, `tests/`, `sql/`, `docs/`,
@@ -68,10 +68,22 @@ The user runs this, because it needs `.env`:
 - If it hangs without output, check `DATABRICKS_HOST` first.
 - Free Edition has one 2X-Small SQL warehouse. Going over the quota stops compute for the rest of the
   day, or in extreme cases the month. Data is kept.
-- Not tested against Databricks yet: files with faults.
+
+## Quality rules
+- Each file in `sql/` returns the bad rows of one loaded file. No rows means it passes. To run one, paste
+  it into the Databricks SQL editor and fill in `source_file` in the parameters panel.
+- **An empty or mistyped `source_file` also returns no rows.** It happened on 2026-12-22. Stage 5 must
+  check that the file has rows before it trusts a pass.
+- Tested by the user on 2026-12-22, before the review changes: `made_up_1.csv` passed all four. With every
+  comma lost, rules 1 and 2 returned 744 rows each, rules 3 and 4 none.
+- After the changes, rules 1, 3 and 4 each returned the one row planted for them in a file with mixed
+  faults. The changed rules were not run again on the file without faults.
+- Known gaps, left for the ten-fault milestone: no rule checks that times are whole hours, or that the
+  first and last hour are there. See
+  `docs/handoffs/005-review-quality-rules.md`.
 
 ## Next step for Claude
-1. Stage 4: guide the user in writing three or four quality rules in SQL.
+1. Stage 5: results and an agent log into PostgreSQL. Docker has to be installed first.
 
 ## Open ideas, not approved
 - A small Azure stage after the walking skeleton: Azure storage, perhaps Data Factory, and one short
