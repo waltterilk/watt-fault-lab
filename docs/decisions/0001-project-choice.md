@@ -50,7 +50,7 @@ one search and not tried. Our focus is the experiment: known faults, scored answ
 - Out of scope: a chatbot and a general price forecast app.
 
 ### Not verified yet
-- Loading data into Databricks from code; only the website upload was tested
+- ~~Loading data into Databricks from code~~ Works, tested on 2026-12-22 with 4 made-up rows
 - PostgreSQL, locally or in Databricks
 - How much AI use the free quota allows
 - A full-year usage export

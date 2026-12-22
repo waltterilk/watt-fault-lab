@@ -3,7 +3,9 @@ name = "watt-fault-lab"
 version = "0.1.0"
 description = "An electricity data pipeline, broken on purpose to measure how well AI finds the cause"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "databricks-sdk==0.178.0",
+]
 
 [dependency-groups]
 dev = [
