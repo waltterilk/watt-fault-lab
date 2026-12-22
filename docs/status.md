@@ -3,7 +3,7 @@
 Read this first when starting a new session. Claude updates it at the end of each stage. It holds only
 the current state; for what was done before, search `docs/log/INDEX.md`.
 
-**Updated:** 2026-12-22
+**Updated:** 2026-12-23
 
 ## Approved goal: walking skeleton
 One command takes a made-up file through Python, Databricks and quality checks into PostgreSQL.
@@ -109,9 +109,13 @@ The user runs this, because it needs `.env`:
   `docs/handoffs/005-review-quality-rules.md`.
 
 ## Next step for Claude
-1. Stage 5, step 4: one command that takes a new file from Python through Databricks to PostgreSQL.
+1. Stage 5, step 4: one command that takes a new file from Python through Databricks to PostgreSQL. Extend
+   `pipeline.py` and keep `--loaded`, which is the way to continue if the rules fail after a load.
 
 ## Open ideas, not approved
+- Ask before `docker compose down -v` in `.claude/settings.json`, because it deletes every saved result. The
+  user makes settings changes.
+- Neutral file names for the AI diagnosis milestone: `made_up_1_lost_commas.csv` gives the answer away.
 - A small Azure stage after the walking skeleton: Azure storage, perhaps Data Factory, and one short
   Databricks test. The main project stays on Free Edition. Azure for Students gives $100 for 12 months, so
   the user activates it only when the stage starts. No confirmation found that Databricks runs on it;
