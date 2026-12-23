@@ -45,8 +45,7 @@ UTC), `Määrä` (six decimals), `Laatu` (OK).
 cost  4. Contract costs on the user's computer  5. README, video and agent-use results
 
 ## Waiting for the user
-- On the other PC: clone the repository again, then install uv and run `uv sync --locked`. Do not use
-  `git pull` there: the history was rewritten on 2026-12-23, and it could bring the old commits back.
+- On the other PC: clone the repository again, then install uv and run `uv sync --locked`.
 
 ## Tool setup
 - uv 0.14.0, Python 3.12, and pytest, ruff and mypy with exact versions in `pyproject.toml` and `uv.lock`.
@@ -72,8 +71,7 @@ that. Source: https://support.claude.com/en/articles/19096155-holiday-2026-usage
 - Tested on 2026-12-22: the `ci` branch turned green in 26 seconds with 23 tests passed. A throwaway
   branch with one failing test turned red at the test step.
 - Cost: 0 EUR within GitHub Free, which includes $12 a month for private repositories, about 2,000 Linux
-  minutes. The user saw no payment card on file on 2026-12-22, so GitHub blocks extra use instead of
-  billing it. If a card is added, set the Actions budget to $0. To stop CI, disable the workflow in the
+  minutes. To rule out billing, set the Actions budget to $0. To stop CI, disable the workflow in the
   Actions tab.
 - The version of uv is set in the workflow too. Change it there when uv is updated here.
 
@@ -122,5 +120,3 @@ The user runs this, because it needs `.env`:
   the user activates it only when the stage starts. No confirmation found that Databricks runs on it;
   users report a limit of about 4 cores. Needs a cost check and a budget alert first.
 - PostgreSQL in CI, once stage 5 has it running in Docker.
-- A small script for Codex reviews: run the tests, send the changes, and fail if files change meanwhile.
-  Write it from scratch. The user first checks that the idea may be reused.
