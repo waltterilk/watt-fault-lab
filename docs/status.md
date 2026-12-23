@@ -45,7 +45,8 @@ UTC), `Määrä` (six decimals), `Laatu` (OK).
 cost  4. Contract costs on the user's computer  5. README, video and agent-use results
 
 ## Waiting for the user
-- On the other PC: `git pull`, install uv, then `uv sync --locked`
+- On the other PC: clone the repository again, then install uv and run `uv sync --locked`. Do not use
+  `git pull` there: the history was rewritten on 2026-12-23, and it could bring the old commits back.
 
 ## Tool setup
 - uv 0.14.0, Python 3.12, and pytest, ruff and mypy with exact versions in `pyproject.toml` and `uv.lock`.
