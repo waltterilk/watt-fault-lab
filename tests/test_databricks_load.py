@@ -88,7 +88,7 @@ def test_file_that_was_uploaded_before_adds_no_rows() -> None:
     client = fake_client(["4", "13.875001", "0"])
     client.files.upload.side_effect = AlreadyExists("exists")
 
-    with pytest.raises(LoadError, match="uploaded before"):
+    with pytest.raises(LoadError, match="uploaded before.*--loaded sample_readings.csv"):
         load_file(client, "warehouse", SAMPLE)
     assert not any("INSERT" in statement for statement in sent_statements(client))
 

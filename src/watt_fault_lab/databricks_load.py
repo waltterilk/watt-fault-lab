@@ -138,7 +138,10 @@ def load_file(client: WorkspaceClient, warehouse_id: str, path: Path) -> Totals:
     try:
         client.files.upload(f"{VOLUME_FOLDER}/{path.name}", io.BytesIO(content), overwrite=False)
     except AlreadyExists as error:
-        raise LoadError(f"{path.name} was uploaded before. Give the file a new name.") from error
+        raise LoadError(
+            f"{path.name} was uploaded before. Give a changed file a new name. "
+            f"To check this one again, use: pipeline.py --loaded {path.name}"
+        ) from error
 
     run_sql(client, warehouse_id, insert, source_file=path.name)
 
